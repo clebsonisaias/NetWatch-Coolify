@@ -64,6 +64,9 @@ export const api = {
   updateUser: (id, b) => req('PUT',    `/users/${id}`, b),
   deleteUser: (id)    => req('DELETE', `/users/${id}`),
 
+  // Assistente de IA
+  aiChat: (messages, context) => req('POST', '/ai/chat', { messages, context }),
+
   // Ping
   ping: (ip) => req('GET', `/ping/${ip}`),
 }

@@ -57,6 +57,9 @@ services:
       STRIPE_PRICE_STARTER:  ${STRIPE_PRICE_STARTER:-}
       STRIPE_PRICE_PRO:      ${STRIPE_PRICE_PRO:-}
       STRIPE_PRICE_ENTERPRISE: ${STRIPE_PRICE_ENTERPRISE:-}
+      # Assistente de IA (Claude)
+      ANTHROPIC_API_KEY:     ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL:       ${ANTHROPIC_MODEL:-claude-opus-5-6}
       # Mercado Pago
       MP_ACCESS_TOKEN:       ${MP_ACCESS_TOKEN:-}
     depends_on:

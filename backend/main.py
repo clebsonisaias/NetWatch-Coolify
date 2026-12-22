@@ -14,6 +14,7 @@ from app.api.routes import router, broadcast
 from app.api.saas_routes import router as saas_router
 from app.api.network_routes import router as network_router
 from app.api.metrics_routes import router as metrics_router
+from app.api.ai_routes import router as ai_router
 from app.saas.plans import seed_plans
 from sqlalchemy import select
 
@@ -118,6 +119,7 @@ app.include_router(router,        prefix="/api")
 app.include_router(saas_router,   prefix="/api")
 app.include_router(network_router, prefix="/api")
 app.include_router(metrics_router, prefix="/api")
+app.include_router(ai_router,      prefix="/api")
 
 @app.get("/")
 async def root():
