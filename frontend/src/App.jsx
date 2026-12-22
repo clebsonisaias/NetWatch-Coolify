@@ -753,21 +753,19 @@ function AIPage({ devices, links }) {
   const endRef = useRef(null)
   useEffect(()=>{ endRef.current?.scrollIntoView({behavior:'smooth'}) },[msgs])
 
-  const ctx = `Você é o Maxxi NOC, assistente de rede da CITmax (provedor de internet Natal/RN).
-Dispositivos: ${devices.map(d=>`${d.name}(${d.vendor},${d.model},status=${d.status},CPU=${d.cpu}%,MEM=${d.mem}%,IP=${d.ip})`).join('; ')}.
-Links: ${links.map(l=>`${l.name}(${l.provider},${l.bw}${l.bwUnit}bps,IN=${l.in}G,perda=${l.loss}%,lat=${l.lat}ms)`).join('; ')}.
-Responda em português, técnico e direto. Use os dados reais ao analisar.`
+  // As instruções do assistente ficam no servidor (backend/app/api/ai_routes.py)
+  const ctx = `Dispositivos: ${devices.map(d=>`${d.name}(${d.vendor},${d.model},status=${d.status},CPU=${d.cpu}%,MEM=${d.mem}%,IP=${d.ip})`).join('; ')}.
+Links: ${links.map(l=>`${l.name}(${l.provider},${l.bw}${l.bwUnit}bps,IN=${l.in}G,perda=${l.loss}%,lat=${l.lat}ms)`).join('; ')}.`
 
   const send = async () => {
     if (!input.trim()||loading) return
     const q = input.trim(); setInput('')
     setMsgs(p=>[...p,{role:'user',text:q}]); setLoading(true)
     try {
-      const history = msgs.map(m=>({role:m.role==='assistant'?'assistant':'user',content:m.text}))
-      const res = await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:ctx,messages:[...history,{role:'user',content:q}]})})
-      const d = await res.json()
-      setMsgs(p=>[...p,{role:'assistant',text:d.content?.[0]?.text||'Erro.'}])
-    } catch { setMsgs(p=>[...p,{role:'assistant',text:'Erro de conexão.'}]) }
+      const history = msgs.filter(m=>!m.error).map(m=>({role:m.role==='assistant'?'assistant':'user',content:m.text})).slice(-40)
+      const d = await api.aiChat([...history,{role:'user',content:q}], ctx)
+      setMsgs(p=>[...p,{role:'assistant',text:d.truncated?`${d.text}\n\n(resposta cortada)`:d.text}])
+    } catch (e) { setMsgs(p=>[...p,{role:'assistant',error:true,text:e.message||'Erro de conexão.'}]) }
     setLoading(false)
   }
 
